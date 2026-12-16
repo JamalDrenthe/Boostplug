@@ -1,11 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useStore } from '@/hooks/useStore';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
-  ShoppingCart, 
-  Globe, 
   Menu, 
   X,
   Search,
@@ -15,20 +13,11 @@ import {
   LogIn,
   ShieldCheck,
   Sparkles,
-  ShoppingBag,
-  Pickaxe,
   Users,
-  ChevronDown,
   Layers,
   Briefcase,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { BoostPlugLogo } from '@/components/common/BoostPlugLogo';
 
 interface HeaderProps {
@@ -59,7 +48,7 @@ export function Header({
   onNavigateSection,
 }: HeaderProps) {
   const handleGoIntegrations = onIntegrations || onQuantumInitium || onVVC;
-  const { cart, currency, setCurrency, locale, setLocale, user, isDemoUser, loginAsDemo } = useStore();
+  const { cart, currency, setCurrency, locale, setLocale, user, loginAsDemo } = useStore();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -78,14 +67,20 @@ export function Header({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const menuDialog = useRef<HTMLDialogElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    const dialog = menuDialog.current;
+    const trigger = menuTrigger.current;
+    if (!isMobileMenuOpen || !dialog) return;
+    const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
+    dialog.querySelector<HTMLButtonElement>('[data-menu-close]')?.focus();
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = '';
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus();
     };
   }, [isMobileMenuOpen]);
 
@@ -123,366 +118,16 @@ export function Header({
           <a href="#" onClick={(e) => { e.preventDefault(); onHome(); }} className="flex items-center group">
             <BoostPlugLogo size="md" />
           </a>
-
-          {/* Desktop Navigation */}
-          {/* Desktop Navigation with Smart Dropdowns */}
-          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5">
-            <button 
-              onClick={(e) => handleSectionClick(e, 'products')} 
-              className="text-sm text-white/70 hover:text-white transition-colors cursor-pointer py-1 font-medium"
-            >
-              Producten
-            </button>
-            <button 
-              onClick={(e) => handleSectionClick(e, 'abonnementen')} 
-              className="text-sm text-white/70 hover:text-white transition-colors cursor-pointer py-1 font-medium"
-            >
-              Abonnementen
-            </button>
-            <a 
-              href="#/leden" 
-              className="text-sm text-[hsl(142,76%,45%)]/90 hover:text-[hsl(142,76%,45%)] transition-colors cursor-pointer py-1 font-medium"
-            >
-              Voor leden
-            </a>
-
-            {/* Integraties Dropdown (Quantum Initium & VVC) */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  onClick={() => {
-                    if (handleGoIntegrations) handleGoIntegrations();
-                    else window.location.hash = '#/integraties';
-                  }}
-                  className="flex items-center gap-1.5 text-sm text-white/70 hover:text-white transition-colors cursor-pointer py-1 font-medium group"
-                >
-                  <Layers className="w-3.5 h-3.5 text-[hsl(142,76%,45%)]" />
-                  <span>Integraties</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-white/40 group-hover:text-white transition-transform duration-200" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="bg-[#0D1117]/95 backdrop-blur-2xl border border-[#E5C583]/25 w-72 p-2 rounded-2xl shadow-2xl text-white">
-                <div className="px-2.5 py-1.5 border-b border-white/10 mb-1">
-                  <p className="text-[10px] font-semibold text-[#E5C583] uppercase tracking-wider font-serif">Quantum Initium Ecosysteem</p>
-                </div>
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (handleGoIntegrations) handleGoIntegrations();
-                    else window.location.hash = '#/integraties';
-                  }}
-                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/10 cursor-pointer focus:bg-white/10"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-[hsl(142,76%,45%)]/20 text-[hsl(142,76%,45%)] flex items-center justify-center shrink-0 mt-0.5">
-                    <Layers className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-xs text-white">Integraties Hub</span>
-                      <span className="text-[9px] px-1.5 py-0.2 rounded bg-[hsl(142,76%,45%)]/20 text-[hsl(142,76%,45%)]">10 modules</span>
-                    </div>
-                    <p className="text-[11px] text-white/50 mt-0.5 leading-snug">Het complete netwerk activeren</p>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (handleGoIntegrations) handleGoIntegrations();
-                    else window.location.hash = '#/integraties#vvc';
-                  }}
-                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-sky-500/10 cursor-pointer focus:bg-sky-500/10"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
-                    <Users className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-xs text-sky-300">Verdienende Vrienden Club</span>
-                      <span className="text-[9px] px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-400">VVC</span>
-                    </div>
-                    <p className="text-[11px] text-white/50 mt-0.5 leading-snug">Hardware verdienmodel • €150-€400/mnd</p>
-                  </div>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Info / Meer Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-1 text-sm text-white/70 hover:text-white transition-colors cursor-pointer py-1 font-medium group">
-                  <span>Info</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-white/40 group-hover:text-white transition-transform duration-200" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="bg-[#0D1117]/95 backdrop-blur-2xl border border-[#E5C583]/25 w-64 p-2 rounded-2xl shadow-2xl text-white">
-                <div className="px-2.5 py-1.5 border-b border-white/10 mb-1">
-                  <p className="text-[10px] font-semibold text-[#E5C583] uppercase tracking-wider font-serif">Ondersteuning & Overzicht</p>
-                </div>
-                <DropdownMenuItem
-                  onClick={onTracking}
-                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/10 cursor-pointer focus:bg-white/10"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-[hsl(199,89%,48%)]/20 text-[hsl(199,89%,48%)] flex items-center justify-center shrink-0 mt-0.5">
-                    <Search className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="font-semibold text-xs text-white">Track bestelling</span>
-                    <p className="text-[11px] text-white/50 mt-0.5 leading-snug">Live status van streams & reviews</p>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={(e) => handleSectionClick(e, 'how-it-works')}
-                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/10 cursor-pointer focus:bg-white/10"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                    <Zap className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="font-semibold text-xs text-white">Hoe het werkt</span>
-                    <p className="text-[11px] text-white/50 mt-0.5 leading-snug">Drip-feed & veilige werking</p>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={onAbout}
-                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/10 cursor-pointer focus:bg-white/10"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="font-semibold text-xs text-white">Over ons</span>
-                    <p className="text-[11px] text-white/50 mt-0.5 leading-snug">Missie, holding en kwaliteitsgarantie</p>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (onVacancies) onVacancies();
-                    else window.location.hash = '#/vacatures';
-                  }}
-                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#E5C583]/10 cursor-pointer focus:bg-[#E5C583]/10"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-[#E5C583]/20 text-[#E5C583] flex items-center justify-center shrink-0 mt-0.5">
-                    <Briefcase className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-xs text-white">Carrières & Vacatures</span>
-                      <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#E5C583]/20 text-[#E5C583] font-mono">Djobba</span>
-                    </div>
-                    <p className="text-[11px] text-white/50 mt-0.5 leading-snug">Werken bij BoostPlug & Quantum Initium</p>
-                  </div>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {(user?.accountType === 'admin' || (user?.email && ['info@boostplug.one', 'info@jamaldrenthe.com'].includes(user.email.toLowerCase()))) && (
-              <button
-                onClick={onAdmin || (() => { window.location.hash = '#/admin'; })}
-                className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[hsl(142,76%,45%)]/15 text-[hsl(142,76%,45%)] border border-[hsl(142,76%,45%)]/30 hover:bg-[hsl(142,76%,45%)]/25 transition-colors flex items-center gap-1"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Admin
-              </button>
-            )}
-          </nav>
-
-          {/* Right Section */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 xl:gap-3.5">
-            {/* Currency Selector */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  className="hidden xl:flex items-center gap-1.5 text-white/70 hover:text-white hover:bg-white/10 px-2.5 h-8"
-                >
-                  <Globe className="w-3.5 h-3.5" />
-                  <span className="text-xs">{currency}</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-[hsl(220,20%,12%)] border-white/10">
-                <DropdownMenuItem 
-                  onClick={() => setCurrency('EUR')}
-                  className={`text-white/80 hover:text-white hover:bg-white/10 cursor-pointer ${currency === 'EUR' ? 'bg-white/10' : ''}`}
-                >
-                  <span className="mr-2">€</span> EUR
-                </DropdownMenuItem>
-                <DropdownMenuItem 
-                  onClick={() => setCurrency('GBP')}
-                  className={`text-white/80 hover:text-white hover:bg-white/10 cursor-pointer ${currency === 'GBP' ? 'bg-white/10' : ''}`}
-                >
-                  <span className="mr-2">£</span> GBP
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Language Selector */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  className="hidden xl:flex items-center gap-1 text-white/70 hover:text-white hover:bg-white/10 px-2 h-8"
-                >
-                  <span className="text-xs uppercase font-medium">{locale}</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-[hsl(220,20%,12%)] border-white/10">
-                <DropdownMenuItem 
-                  onClick={() => setLocale('nl')}
-                  className={`text-white/80 hover:text-white hover:bg-white/10 cursor-pointer ${locale === 'nl' ? 'bg-white/10' : ''}`}
-                >
-                  🇳🇱 Nederlands
-                </DropdownMenuItem>
-                <DropdownMenuItem 
-                  onClick={() => setLocale('en')}
-                  className={`text-white/80 hover:text-white hover:bg-white/10 cursor-pointer ${locale === 'en' ? 'bg-white/10' : ''}`}
-                >
-                  🇬🇧 English
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Demo Accounts Dropdown Switcher */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  className="hidden md:flex items-center gap-1.5 rounded-full border-[#E5C583]/30 bg-[#E5C583]/5 hover:bg-[#E5C583]/15 hover:border-[#E5C583]/60 text-[#FAF8F5] text-xs px-3 h-8 cursor-pointer transition-all duration-300"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#E5C583]" />
-                  <span className="font-medium">Demo</span>
-                  {isDemoUser && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-                  )}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-[#0D1117]/95 backdrop-blur-2xl border border-[#E5C583]/25 w-64 p-2 text-white shadow-2xl rounded-2xl">
-                <div className="px-2 py-1.5 border-b border-white/10 mb-1">
-                  <p className="text-xs font-bold text-[#E5C583] flex items-center gap-1.5 font-serif">
-                    <Sparkles className="w-3.5 h-3.5 text-[#E5C583]" />
-                    Demo Accounts
-                  </p>
-                  <p className="text-[10px] text-white/50">Wissel direct tussen persona's</p>
-                </div>
-                <DropdownMenuItem 
-                  onClick={async () => {
-                    await loginAsDemo('customer');
-                    toast.success('Ingelogd als Klant Demo (Nova Sound)');
-                    window.location.hash = '#/account';
-                  }}
-                  className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-                >
-                  <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                    <ShoppingBag className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-xs text-white">Klant Demo</span>
-                      <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-400">Nova Sound</span>
-                    </div>
-                    <p className="text-[10px] text-white/50">Spotify 50k streams & facturen</p>
-                  </div>
-                </DropdownMenuItem>
-
-                <DropdownMenuItem 
-                  onClick={async () => {
-                    await loginAsDemo('member');
-                    toast.success('Ingelogd als Lid Demo (Lars van Dijk)');
-                    window.location.hash = '#/account';
-                  }}
-                  className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-                >
-                  <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
-                    <Pickaxe className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-xs text-white">Lid Demo</span>
-                      <span className="text-[9px] px-1 py-0.2 rounded bg-sky-500/20 text-sky-400">Node</span>
-                    </div>
-                    <p className="text-[10px] text-white/50">M2 Mac mini Grover • €285/mnd</p>
-                  </div>
-                </DropdownMenuItem>
-
-                <DropdownMenuItem 
-                  onClick={async () => {
-                    await loginAsDemo('admin');
-                    toast.success('Ingelogd als Hoofdbeheerder');
-                    window.location.hash = '#/admin';
-                  }}
-                  className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-                >
-                  <div className="w-7 h-7 rounded-lg bg-[#E5C583]/20 text-[#E5C583] flex items-center justify-center shrink-0 mt-0.5">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-xs text-white">Admin Demo</span>
-                      <span className="text-[9px] px-1 py-0.2 rounded bg-[#E5C583]/20 text-[#E5C583]">Beheer</span>
-                    </div>
-                    <p className="text-[10px] text-white/50">Controlecentrum • Live sync</p>
-                  </div>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Account / Login — atelier pill */}
-            <Button
-              size="sm"
-              onClick={() => {
-                if (user) {
-                  onAccount();
-                } else {
-                  window.location.hash = '#/login';
-                }
-              }}
-              className={`flex items-center gap-2 rounded-full px-5 h-9 transition-all duration-300 ${
-                user
-                  ? 'bg-white/10 text-white border border-[#E5C583]/30 hover:border-[#E5C583]/60 hover:bg-[#E5C583]/10'
-                  : 'bg-gradient-to-r from-[#E5C583] via-[#D4AF37] to-[#C5A059] text-[#090B0F] hover:brightness-110 font-semibold shadow-[0_0_15px_rgba(229,197,131,0.25)]'
-              }`}
-            >
-              {user ? (
-                <>
-                  <User className="w-4 h-4 text-[#E5C583]" />
-                  <span className="hidden md:inline text-sm font-medium">{user.name.split(' ')[0]}</span>
-                </>
-              ) : (
-                <>
-                  <LogIn className="w-4 h-4" />
-                  <span className="hidden md:inline text-sm">Inloggen</span>
-                </>
-              )}
-            </Button>
-
-            {/* Cart Button */}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onCheckout}
-              className="relative flex items-center gap-1.5 text-white/80 hover:text-white hover:bg-white/10 px-2.5 h-9 rounded-full"
-            >
-              <ShoppingCart className="w-4 h-4" />
-              {cartItemCount > 0 && (
-                <Badge 
-                  variant="default" 
-                  className="absolute -top-1 -right-1 h-4 w-4 min-w-[1rem] flex items-center justify-center p-0 bg-gradient-to-r from-[#E5C583] to-[#D4AF37] text-[#090B0F] text-[10px] font-bold shadow-[0_0_8px_rgba(229,197,131,0.5)] border-0"
-                >
-                  {cartItemCount}
-                </Badge>
-              )}
-              <span className="hidden xl:inline text-xs font-medium">
-                {cartItemCount > 0 ? `${currencySymbol}${cartTotal.toFixed(2)}` : 'Winkelwagen'}
-              </span>
-            </Button>
-
-            {/* Mobile Menu Button */}
+          <div className="flex items-center">
             <Button 
               variant="ghost" 
               size="icon"
               onClick={() => setIsMobileMenuOpen(true)}
+              ref={menuTrigger}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="boostplug-navigation"
               aria-label="Open menu"
-              className="lg:hidden text-white/70 hover:text-white hover:bg-white/10 cursor-pointer"
+              className=" text-white/70 hover:text-white hover:bg-white/10 cursor-pointer"
             >
               <Menu className="w-6 h-6" />
             </Button>
@@ -490,24 +135,13 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
-      <div 
-        className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-200 ${
-          isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
+      {isMobileMenuOpen && (
+      <dialog ref={menuDialog} id="boostplug-navigation" aria-label="Hoofdnavigatie"
+        onCancel={(event) => { event.preventDefault(); setIsMobileMenuOpen(false); }}
+        onClick={(event) => { if (event.target === event.currentTarget) setIsMobileMenuOpen(false); }}
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-white backdrop:bg-black/70 backdrop:backdrop-blur-sm open:flex justify-end"
       >
-        {/* Backdrop */}
-        <div 
-          className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-
-        {/* Slide-out Panel */}
-        <div 
-          className={`absolute top-0 right-0 bottom-0 w-full sm:w-80 bg-[hsl(220,35%,6%)] border-l border-white/10 p-6 flex flex-col justify-between overflow-y-auto transition-transform duration-300 ease-out ${
-            isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-          }`}
-        >
+        <div className="w-full sm:w-96 bg-[hsl(220,35%,6%)] border-l border-white/10 p-6 flex flex-col justify-between overflow-y-auto">
           <div>
             <div className="flex items-center justify-between mb-6">
               <a
@@ -525,6 +159,7 @@ export function Header({
                 size="icon"
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label="Sluit menu"
+                data-menu-close
                 className="text-white/70 hover:text-white hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -685,7 +320,7 @@ export function Header({
                     className="flex items-center gap-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left cursor-pointer"
                   >
                     <Package className="w-4 h-4 text-[hsl(142,76%,45%)]" />
-                    <span className="text-white text-sm">Winkelwagen ({cartItemCount})</span>
+                    <span className="text-white text-sm">Winkelwagen ({cartItemCount}){cartItemCount > 0 && ` · ${currencySymbol}${cartTotal.toFixed(2)}`}</span>
                   </button>
 
                   {(user?.accountType === 'admin' || (user?.email && ['info@boostplug.one', 'info@jamaldrenthe.com'].includes(user.email.toLowerCase()))) && (
@@ -798,7 +433,8 @@ export function Header({
             </div>
           </div>
         </div>
-      </div>
+      </dialog>
+      )}
     </motion.header>
   );
 }
